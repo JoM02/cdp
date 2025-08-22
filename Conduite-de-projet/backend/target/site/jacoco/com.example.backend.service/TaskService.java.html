@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Project Manager</a> &gt; <a href="index.source.html" class="el_package">com.example.backend.service</a> &gt; <span class="el_source">TaskService.java</span></div><h1>TaskService.java</h1><pre class="source lang-java linenums">package com.example.backend.service;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.example.backend.model.Project;
+import com.example.backend.model.Task;
+import com.example.backend.model.TaskDTO;
+import com.example.backend.model.TaskStatus;
+import com.example.backend.model.User;
+import com.example.backend.repository.ProjectRepo;
+import com.example.backend.repository.TaskRepo;
+import com.example.backend.repository.UserRepo;
+
+@Service
+public class TaskService extends BaseService&lt;Task, Long&gt; {
+
+    private final TaskRepo taskRepo;
+    private final UserRepo userRepo;
+    private final ProjectRepo projectRepo;
+
+    public TaskService(TaskRepo taskRepo, UserRepo userRepo, ProjectRepo projectRepo) {
+<span class="nc" id="L25">        super(taskRepo);</span>
+<span class="nc" id="L26">        this.taskRepo = taskRepo;</span>
+<span class="nc" id="L27">        this.userRepo = userRepo;</span>
+<span class="nc" id="L28">        this.projectRepo = projectRepo;</span>
+<span class="nc" id="L29">    }</span>
+
+    // @Transactional
+    public Task createTask(Long projectId, TaskDTO taskDTO) {
+<span class="nc" id="L33">        Project project = projectRepo.findById(projectId)</span>
+<span class="nc" id="L34">                .orElseThrow(() -&gt; new RuntimeException(&quot;Project not found&quot;));</span>
+
+<span class="nc" id="L36">        Task task = taskDTO.toEntity();</span>
+<span class="nc" id="L37">        task.setProject(project);</span>
+
+        // Assign user if provided
+<span class="nc bnc" id="L40" title="All 2 branches missed.">        if (taskDTO.getUserId() != null) {</span>
+<span class="nc" id="L41">            User user = userRepo.findById(taskDTO.getUserId())</span>
+<span class="nc" id="L42">                    .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</span>
+<span class="nc" id="L43">            user.addDevelopingTask(task);</span>
+<span class="nc" id="L44">            task.setUserDeveloping(user);</span>
+        }
+
+<span class="nc" id="L47">        return taskRepo.save(task);</span>
+    }
+
+    // @Transactional
+    public Task update(Long taskId, TaskDTO updatedTaskDataDTO) {
+<span class="nc" id="L52">        Task existingTask = taskRepo.findById(taskId)</span>
+<span class="nc" id="L53">                .orElseThrow(() -&gt; new RuntimeException(&quot;Task not found&quot;));</span>
+
+        // Update modifiable fields
+<span class="nc bnc" id="L56" title="All 2 branches missed.">        if (updatedTaskDataDTO.getTitle() != null) {</span>
+<span class="nc" id="L57">            existingTask.setTitle(updatedTaskDataDTO.getTitle());</span>
+        }
+<span class="nc bnc" id="L59" title="All 2 branches missed.">        if (updatedTaskDataDTO.getDescription() != null) {</span>
+<span class="nc" id="L60">            existingTask.setDescription(updatedTaskDataDTO.getDescription());</span>
+        }
+<span class="nc" id="L62">        existingTask.setCompleted(updatedTaskDataDTO.isCompleted());</span>
+
+        // Update status based on completion
+<span class="nc bnc" id="L65" title="All 2 branches missed.">        existingTask.setStatus(updatedTaskDataDTO.isCompleted() ? TaskStatus.COMPLETED : TaskStatus.IN_PROGRESS);</span>
+
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        if (updatedTaskDataDTO.getDeadline() != null) {</span>
+<span class="nc" id="L68">            existingTask.setDeadline(updatedTaskDataDTO.getDeadline());</span>
+        }
+
+        // Assign user if provided
+<span class="nc bnc" id="L72" title="All 2 branches missed.">        if (updatedTaskDataDTO.getUserId() != null) {</span>
+<span class="nc" id="L73">            User newUser = userRepo.findById(updatedTaskDataDTO.getUserId())</span>
+<span class="nc" id="L74">                    .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</span>
+
+            // Remove task from old user if exists
+<span class="nc bnc" id="L77" title="All 2 branches missed.">            if (existingTask.getUserDeveloping() != null) {</span>
+<span class="nc" id="L78">                existingTask.getUserDeveloping().removeDevelopingTask(existingTask);</span>
+            }
+
+            // Assign task to new user
+<span class="nc" id="L82">            newUser.addDevelopingTask(existingTask);</span>
+<span class="nc" id="L83">            existingTask.setUserDeveloping(newUser);</span>
+<span class="nc" id="L84">        } else {</span>
+            // Remove user assignment if not provided
+<span class="nc bnc" id="L86" title="All 2 branches missed.">            if (existingTask.getUserDeveloping() != null) {</span>
+<span class="nc" id="L87">                existingTask.getUserDeveloping().removeDevelopingTask(existingTask);</span>
+            }
+        }
+
+<span class="nc" id="L91">        return taskRepo.save(existingTask);</span>
+    }
+
+    @Transactional
+    @Override
+    public void deleteById(Long id) {
+<span class="nc bnc" id="L97" title="All 2 branches missed.">        if (!taskRepo.existsById(id)) {</span>
+<span class="nc" id="L98">            throw new RuntimeException(&quot;Task not found&quot;);</span>
+        }
+<span class="nc" id="L100">        taskRepo.deleteById(id);</span>
+<span class="nc" id="L101">    }</span>
+
+    public List&lt;Task&gt; getCompletedTasks(Long projectId) {
+<span class="nc" id="L104">        return taskRepo.findByProjectIdAndStatus(projectId, TaskStatus.COMPLETED);</span>
+    }
+
+    public List&lt;Task&gt; getPendingTasks(Long projectId) {
+<span class="nc" id="L108">        return taskRepo.findByProjectIdAndStatus(projectId, TaskStatus.PENDING);</span>
+    }
+
+    public List&lt;Task&gt; getAllTasks(Long projectId) {
+<span class="nc" id="L112">        return taskRepo.findByProjectId(projectId);</span>
+    }
+
+    public List&lt;Task&gt; getInProgressTasks(Long projectId) {
+<span class="nc" id="L116">        return taskRepo.findByProjectIdAndStatus(projectId, TaskStatus.IN_PROGRESS);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

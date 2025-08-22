@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FileService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Project Manager</a> &gt; <a href="index.source.html" class="el_package">com.example.backend.service</a> &gt; <span class="el_source">FileService.java</span></div><h1>FileService.java</h1><pre class="source lang-java linenums">package com.example.backend.service;
+
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.example.backend.model.FileEntity;
+import com.example.backend.model.FileType;
+import com.example.backend.model.Issue;
+import com.example.backend.model.Project;
+import com.example.backend.repository.FileRepo;
+import com.example.backend.repository.IssueRepo;
+import com.example.backend.repository.ProjectRepo;
+
+@Service
+public class FileService {
+
+    private final FileRepo fileRepository;
+    private final ProjectRepo projectRepository;
+    private final IssueRepo issueRepository;
+
+    public FileService(FileRepo fileRepository,
+            ProjectRepo projectRepository,
+<span class="fc" id="L30">            IssueRepo issueRepository) {</span>
+<span class="fc" id="L31">        this.fileRepository = fileRepository;</span>
+<span class="fc" id="L32">        this.projectRepository = projectRepository;</span>
+<span class="fc" id="L33">        this.issueRepository = issueRepository;</span>
+<span class="fc" id="L34">    }</span>
+
+    public FileEntity saveFile(MultipartFile file, Long projectId, FileType fileType, String createdAt,
+            String customName)
+            throws IOException {
+<span class="fc" id="L39">        Project project = projectRepository.findById(projectId)</span>
+<span class="fc" id="L40">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Invalid project ID&quot;));</span>
+
+<span class="fc" id="L42">        FileEntity fileEntity = new FileEntity();</span>
+
+<span class="fc" id="L44">        System.out.println(&quot;createdAt (ServiceJava) : &quot; + createdAt);</span>
+
+<span class="fc" id="L46">        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd'T'HH:mm:ss'.'SSS'Z'&quot;);</span>
+<span class="fc" id="L47">        LocalDateTime dateTimeCreatedAt = LocalDateTime.parse(createdAt, formatter);</span>
+
+<span class="fc" id="L49">        fileEntity.setName(customName);</span>
+<span class="fc" id="L50">        fileEntity.setContentType(file.getContentType());</span>
+<span class="fc" id="L51">        fileEntity.setSize(file.getSize());</span>
+<span class="fc" id="L52">        fileEntity.setCreatedAt(dateTimeCreatedAt);</span>
+<span class="fc" id="L53">        fileEntity.setData(file.getBytes());</span>
+<span class="fc" id="L54">        fileEntity.setType(fileType);</span>
+<span class="fc" id="L55">        fileEntity.setProject(project);</span>
+
+<span class="fc" id="L57">        return fileRepository.save(fileEntity);</span>
+    }
+
+    @Transactional
+    public FileEntity associateFileWithIssue(Long fileId, Long issueId) {
+<span class="nc" id="L62">        FileEntity file = fileRepository.findById(fileId)</span>
+<span class="nc" id="L63">                .orElseThrow(() -&gt; new RuntimeException(&quot;File not found&quot;));</span>
+
+<span class="nc" id="L65">        Issue issue = issueRepository.findById(issueId)</span>
+<span class="nc" id="L66">                .orElseThrow(() -&gt; new RuntimeException(&quot;Issue not found&quot;));</span>
+
+<span class="nc bnc" id="L68" title="All 2 branches missed.">        if (!issue.getFiles().contains(file)) {</span>
+<span class="nc" id="L69">            issue.getFiles().add(file);</span>
+<span class="nc" id="L70">            issueRepository.save(issue);</span>
+        }
+
+<span class="nc" id="L73">        return file;</span>
+    }
+
+    @Transactional
+    public void removeFileFromIssue(Long fileId, Long issueId) {
+<span class="nc" id="L78">        Issue issue = issueRepository.findById(issueId)</span>
+<span class="nc" id="L79">                .orElseThrow(() -&gt; new RuntimeException(&quot;Issue not found&quot;));</span>
+
+<span class="nc" id="L81">        issue.getFiles().removeIf(file -&gt; file.getId().equals(fileId));</span>
+<span class="nc" id="L82">        issueRepository.save(issue);</span>
+<span class="nc" id="L83">    }</span>
+
+    public List&lt;Issue&gt; getIssuesByFile(Long fileId) {
+<span class="nc" id="L86">        FileEntity file = fileRepository.findById(fileId)</span>
+<span class="nc" id="L87">                .orElseThrow(() -&gt; new RuntimeException(&quot;File not found&quot;));</span>
+
+<span class="nc" id="L89">        return issueRepository.findByFiles(file);</span>
+    }
+
+    public List&lt;FileEntity&gt; getFilesByIssue(Long issueId) {
+<span class="nc" id="L93">        Issue issue = issueRepository.findById(issueId)</span>
+<span class="nc" id="L94">                .orElseThrow(() -&gt; new RuntimeException(&quot;Issue not found&quot;));</span>
+
+<span class="nc" id="L96">        return issue.getFiles();</span>
+    }
+
+    public FileEntity updateFileMetadata(Long fileId, FileEntity updatedFile) {
+<span class="nc" id="L100">        FileEntity existingFile = fileRepository.findById(fileId)</span>
+<span class="nc" id="L101">                .orElseThrow(() -&gt; new RuntimeException(&quot;File not found&quot;));</span>
+
+        // Update specific fields
+<span class="nc bnc" id="L104" title="All 2 branches missed.">        if (updatedFile.getName() != null) {</span>
+<span class="nc" id="L105">            existingFile.setName(updatedFile.getName());</span>
+        }
+<span class="nc bnc" id="L107" title="All 2 branches missed.">        if (updatedFile.getType() != null) {</span>
+<span class="nc" id="L108">            existingFile.setType(updatedFile.getType());</span>
+        }
+
+<span class="nc" id="L111">        return fileRepository.save(existingFile);</span>
+    }
+
+    public List&lt;FileEntity&gt; getFilesByType(Long projectId, FileType fileType) {
+<span class="nc" id="L115">        return fileRepository.findByProjectIdAndType(projectId, fileType);</span>
+    }
+
+    public Optional&lt;FileEntity&gt; getFile(Long fileId) {
+<span class="nc" id="L119">        return fileRepository.findById(fileId);</span>
+    }
+
+    public void deleteFile(Long fileId) {
+<span class="fc" id="L123">        fileRepository.deleteById(fileId);</span>
+<span class="fc" id="L124">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

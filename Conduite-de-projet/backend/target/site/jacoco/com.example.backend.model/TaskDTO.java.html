@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskDTO.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Project Manager</a> &gt; <a href="index.source.html" class="el_package">com.example.backend.model</a> &gt; <span class="el_source">TaskDTO.java</span></div><h1>TaskDTO.java</h1><pre class="source lang-java linenums">package com.example.backend.model;
+
+import java.time.LocalDateTime;
+
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+
+<span class="fc" id="L8">public class TaskDTO {</span>
+
+    private String title;
+    private String description;
+    private boolean completed;
+
+    @Enumerated(EnumType.STRING)
+    private TaskStatus status;
+    private LocalDateTime deadline;
+    private LocalDateTime creationDate;
+
+    private Long userId;
+    private Long projectId;
+
+    public TaskStatus getStatus() {
+<span class="nc" id="L23">        return status;</span>
+    }
+
+    public void setStatus(TaskStatus status) {
+<span class="nc" id="L27">        this.status = status;</span>
+<span class="nc" id="L28">    }</span>
+
+    public LocalDateTime getDeadline() {
+<span class="nc" id="L31">        return deadline;</span>
+    }
+
+    public void setDeadline(LocalDateTime deadline) {
+<span class="nc" id="L35">        this.deadline = deadline;</span>
+<span class="nc" id="L36">    }</span>
+
+    public LocalDateTime getCreationDate() {
+<span class="nc" id="L39">        return creationDate;</span>
+    }
+
+    public void setCreationDate(LocalDateTime creationDate) {
+<span class="nc" id="L43">        this.creationDate = creationDate;</span>
+<span class="nc" id="L44">    }</span>
+
+    public String getTitle() {
+<span class="nc" id="L47">        return title;</span>
+    }
+
+    public void setTitle(String title) {
+<span class="fc" id="L51">        this.title = title;</span>
+<span class="fc" id="L52">    }</span>
+
+    public String getDescription() {
+<span class="nc" id="L55">        return description;</span>
+    }
+
+    public void setDescription(String description) {
+<span class="nc" id="L59">        this.description = description;</span>
+<span class="nc" id="L60">    }</span>
+
+    public boolean isCompleted() {
+<span class="nc" id="L63">        return completed;</span>
+    }
+
+    public void setCompleted(boolean completed) {
+<span class="nc" id="L67">        this.completed = completed;</span>
+<span class="nc" id="L68">    }</span>
+
+    public Long getUserId() {
+<span class="nc" id="L71">        return this.userId;</span>
+    }
+
+    public void setUserId(Long userId) {
+<span class="nc" id="L75">        this.userId = userId;</span>
+<span class="nc" id="L76">    }</span>
+
+    public Long getProjectId() {
+<span class="nc" id="L79">        return projectId;</span>
+    }
+
+    public void setProjectId(Long projectId) {
+<span class="nc" id="L83">        this.projectId = projectId;</span>
+<span class="nc" id="L84">    }</span>
+
+    public Task toEntity() {
+<span class="nc" id="L87">        Task task = new Task();</span>
+<span class="nc" id="L88">        task.setTitle(title);</span>
+<span class="nc" id="L89">        task.setDescription(description);</span>
+<span class="nc" id="L90">        task.setStatus(status);</span>
+<span class="nc" id="L91">        task.setDeadline(deadline);</span>
+<span class="nc" id="L92">        task.setCompleted(completed);</span>
+<span class="nc" id="L93">        task.setCreationDate(creationDate);</span>
+<span class="nc" id="L94">        return task;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

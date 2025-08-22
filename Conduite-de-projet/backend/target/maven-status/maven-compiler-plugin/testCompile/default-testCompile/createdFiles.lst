@@ -1,0 +1,12 @@
+com\example\backend\controller\TestControllerTest.class
+com\example\backend\AppTest.class
+com\example\backend\service\TestServiceTest.class
+com\example\backend\controller\IssueControllerTest.class
+com\example\backend\service\UserServiceTest.class
+com\example\backend\controller\UserControllerTest.class
+com\example\backend\controller\TaskControllerTest.class
+com\example\backend\controller\AuthentificationControllerTest.class
+com\example\backend\service\AuthentificationServiceTest.class
+com\example\backend\service\IssueServiceTest.class
+com\example\backend\controller\DocumentControllerTest.class
+com\example\backend\service\FileServiceTest.class

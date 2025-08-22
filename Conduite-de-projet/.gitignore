@@ -1,0 +1,54 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependency directorie
+node_modules/
+target/                # Exclude Maven or Gradle build output (common in Spring Boot)
+dist/                  # Vue build output
+dist-ssr/              # Vue SSR build output
+
+# Temporary or coverage files
+coverage/
+*.local
+*.tsbuildinfo
+
+# Cypress test outputs
+/cypress/videos/
+/cypress/screenshots/
+
+# Editor-specific files
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS-specific files
+.DS_Store             # macOS
+Thumbs.db             # Windows
+ehthumbs.db           # Windows
+desktop.ini           # Windows
+
+# Java-specific files (for Spring Boot backend)
+*.class
+*.jar
+*.war
+*.iml
+
+# Spring Boot output files
+out/
+logs/
+build/
+
+# Miscellaneous
+.env                  # Environment files
+*.bak                 # Backup files

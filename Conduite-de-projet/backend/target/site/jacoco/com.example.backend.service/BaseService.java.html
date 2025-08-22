@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BaseService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Project Manager</a> &gt; <a href="index.source.html" class="el_package">com.example.backend.service</a> &gt; <span class="el_source">BaseService.java</span></div><h1>BaseService.java</h1><pre class="source lang-java linenums">package com.example.backend.service;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.transaction.annotation.Transactional;
+
+public abstract class BaseService&lt;T, ID&gt; {
+
+    protected final JpaRepository&lt;T, ID&gt; repository;
+
+<span class="fc" id="L13">    public BaseService(JpaRepository&lt;T, ID&gt; repository) {</span>
+<span class="fc" id="L14">        this.repository = repository;</span>
+<span class="fc" id="L15">    }</span>
+
+    // Generic CRUD methods
+    public List&lt;T&gt; findAll() {
+<span class="nc" id="L19">        return repository.findAll();</span>
+    }
+
+    public Optional&lt;T&gt; findById(ID id) {
+<span class="nc" id="L23">        return repository.findById(id);</span>
+    }
+
+    @Transactional
+    public T save(T entity) {
+<span class="nc" id="L28">        preSaveHook(entity);</span>
+<span class="nc" id="L29">        T savedEntity = repository.save(entity);</span>
+<span class="nc" id="L30">        postSaveHook(savedEntity);</span>
+<span class="nc" id="L31">        return savedEntity;</span>
+    }
+
+    @Transactional
+    public T update(ID id, T updatedEntity) {
+<span class="nc" id="L36">        T existingEntity = repository.findById(id)</span>
+<span class="nc" id="L37">                .orElseThrow(() -&gt; new RuntimeException(&quot;Entity not found&quot;));</span>
+
+<span class="nc" id="L39">        updateHook(existingEntity, updatedEntity);</span>
+<span class="nc" id="L40">        return repository.save(existingEntity);</span>
+    }
+
+    @Transactional
+    public void deleteById(ID id) {
+<span class="nc" id="L45">        preDeleteHook(id);</span>
+<span class="nc" id="L46">        repository.deleteById(id);</span>
+<span class="nc" id="L47">        postDeleteHook(id);</span>
+<span class="nc" id="L48">    }</span>
+
+    // Hook methods to be overridden if needed
+    protected void preSaveHook(T entity) {
+        // Default implementation (no-op)
+<span class="nc" id="L53">    }</span>
+
+    protected void postSaveHook(T entity) {
+        // Default implementation (no-op)
+<span class="nc" id="L57">    }</span>
+
+    protected void updateHook(T existingEntity, T updatedEntity) {
+        // Default implementation (no-op)
+<span class="nc" id="L61">    }</span>
+
+    protected void preDeleteHook(ID id) {
+        // Default implementation (no-op)
+<span class="nc" id="L65">    }</span>
+
+    protected void postDeleteHook(ID id) {
+        // Default implementation (no-op)
+<span class="nc" id="L69">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

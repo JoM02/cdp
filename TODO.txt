@@ -1,0 +1,68 @@
+TODO
+
+###
+- [Tasks] : lier à une issue
+	- DB
+	- Backend (model)
+	- Frontend (Pouvoir lier à une Issue existante)
+###
+
+- Lier une tâche à un User (ajouter un champ userDeveloping dans Task)
+
+- [Teams] Déplacer la vue "Equipe" dans le dashboard du Projet
+	- Enlever la sidebar de la vue  "Projects"
+	- N'afficher la sidebar que dans la vue Dashboard du project
+- [Teams] : Tester l'ajout d'une équipe composée de membres (dans un projet)
+
+- [Issues] : faire le bouton "Éditer"
+
+- [Tasks] : faire le bouton "Éditer"
+
+- [Release] : Vérifier le type du fichier envoyé (dans le service)
+
+- [Documents] : Ajouter trucs de style (souligné, barré, gras,...) pour le content
+
+- [Paramètres] : Pouvoir sérialiser le changement de mdp
+
+- Petit rond en haut à droite : Ajouter "Mon profil"
+
+- [Search bar] Selon les entités, rechercher (par noms par exemple)
+
+- Ajouter la sidebar (celui de gauche) dans les autres onglets (issues, tasks...)
+
+- [Release] : Faire fonctionner "Deploy latest"
+
+- Gérer l'authentification (permissions & rôles)
+	- Restrict l'accès aux projets/URL selon les permissions de l'utilisateur
+
+- Gérer les notifications
+
+___________________________
+
+DONE :
+- [Users] : tester l'ajout de user
+- Première page : En + du github, proposer un menu créer compte / connexion
+- Pouvoir créer un compte (et le maintenir en base)
+- Petit rond en haut à droite : Ajouter "Déconnexion" -> puis renvoyer sur la page login
+- Création tokens pour accéder au projet (rentrer username et token)
+- Initialisation du projet (Front et back) (VueJS et Java Spring Boot)
+- Initialisation de PostgreSQL avec Docker
+- Liaison du backend à la DB dockerisée
+- Affichage des user stories de la DB
+- Ajout de user stories via requête POST (ajout dans la DB)
+	- Gestion du created_at à la date et l'heure à laquelle la user story est ajoutée
+- Conceptualiser la base de données
+- Modifier le scrit init.sql pour faire correspondre la DB
+- Projects : faire le bouton "Ajouter"
+- Projects : faire le bouton "Supprimer"
+- Projects : faire le bouton "Éditer"
+- Changer les énums de la DB en String (sinon c'est galère avec JpaRepo)
+- Issues : faire le bouton "Ajouter"
+- Issues : faire le bouton "Supprimer"
+- Releases : ajout du chemin GET pour éviter l'erreur
+- Icône "Editer" (Projects)
+- Tasks : faire le bouton "Ajouter"
+- Tasks : faire le bouton "Supprimer"
+- [Teams] : ajout dans le init.sql
+
+

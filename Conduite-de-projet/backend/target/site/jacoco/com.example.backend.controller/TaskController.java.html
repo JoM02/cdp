@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Project Manager</a> &gt; <a href="index.source.html" class="el_package">com.example.backend.controller</a> &gt; <span class="el_source">TaskController.java</span></div><h1>TaskController.java</h1><pre class="source lang-java linenums">package com.example.backend.controller;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.backend.model.Task;
+import com.example.backend.model.TaskDTO;
+import com.example.backend.service.TaskService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping(&quot;/projects&quot;) // Change the base path to /projects
+public class TaskController {
+
+    private final TaskService taskService;
+
+<span class="fc" id="L29">    public TaskController(TaskService taskService) {</span>
+<span class="fc" id="L30">        this.taskService = taskService;</span>
+<span class="fc" id="L31">    }</span>
+
+    @GetMapping(&quot;/{projectId}/tasks&quot;) // Get tasks for a specific project
+    public List&lt;Task&gt; getTasksByProject(@PathVariable Long projectId) {
+<span class="nc" id="L35">        return taskService.getAllTasks(projectId);</span>
+    }
+
+    @PostMapping(&quot;/{projectId}/tasks&quot;) // Create a task for a specific project
+    public Task createTask(@PathVariable Long projectId,
+            @Valid @RequestBody TaskDTO taskDTO) {
+<span class="nc" id="L41">        return taskService.createTask(projectId, taskDTO);</span>
+    }
+
+    @PutMapping(&quot;/{projectId}/tasks/{id}&quot;) // Update a specific task
+    public ResponseEntity&lt;Task&gt; updateTask(@PathVariable Long projectId, @PathVariable Long id,
+            @Valid @RequestBody TaskDTO taskDTO) {
+<span class="fc" id="L47">        return ResponseEntity.ok(taskService.update(id, taskDTO));</span>
+    }
+
+    @DeleteMapping(&quot;/{projectId}/tasks/{id}&quot;)
+    public ResponseEntity&lt;?&gt; deleteTask(@PathVariable Long projectId, @PathVariable Long id) {
+<span class="fc" id="L52">        taskService.deleteById(id);</span>
+<span class="fc" id="L53">        return ResponseEntity.ok().build();</span>
+    }
+
+    @GetMapping(&quot;/{projectId}/tasks/completed&quot;) // Get completed tasks for a specific project
+    public List&lt;Task&gt; getCompletedTasks(@PathVariable Long projectId) {
+<span class="nc" id="L58">        return taskService.getCompletedTasks(projectId);</span>
+    }
+
+    @GetMapping(&quot;/{projectId}/tasks/pending&quot;) // Get pending tasks for a specific project
+    public List&lt;Task&gt; getPendingTasks(@PathVariable Long projectId) {
+<span class="nc" id="L63">        return taskService.getPendingTasks(projectId);</span>
+    }
+
+    @GetMapping(&quot;/{projectId}/tasks/progress&quot;) // Get pending tasks for a specific project
+    public List&lt;Task&gt; getInProgressTasks(@PathVariable Long projectId) {
+<span class="nc" id="L68">        return taskService.getInProgressTasks(projectId);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

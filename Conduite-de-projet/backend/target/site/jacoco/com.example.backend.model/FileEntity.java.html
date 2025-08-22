@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FileEntity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Project Manager</a> &gt; <a href="index.source.html" class="el_package">com.example.backend.model</a> &gt; <span class="el_source">FileEntity.java</span></div><h1>FileEntity.java</h1><pre class="source lang-java linenums">package com.example.backend.model;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = &quot;files&quot;)
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = &quot;id&quot;)
+public class FileEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+    private String contentType;
+    private Long size;
+
+    private LocalDateTime createdAt;
+
+    @Column(columnDefinition = &quot;BYTEA&quot;)
+    private byte[] data;
+
+    @Enumerated(EnumType.STRING)
+    private FileType type;
+
+    @ManyToOne
+    @JoinColumn(name = &quot;project_id&quot;, nullable = false)
+    @JsonIgnoreProperties({&quot;files&quot;, &quot;tasks&quot;, &quot;users&quot;})
+    private Project project;
+
+<span class="fc" id="L49">    @ManyToMany(mappedBy = &quot;files&quot;)</span>
+    @JsonIgnoreProperties({&quot;files&quot;, &quot;project&quot;})
+    private List&lt;Issue&gt; issues = new ArrayList&lt;&gt;();
+
+    // Constructors
+<span class="fc" id="L54">    public FileEntity() {</span>
+<span class="fc" id="L55">    }</span>
+
+    // Getters and Setters
+    public Long getId() {
+<span class="nc" id="L59">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L63">        this.id = id;</span>
+<span class="fc" id="L64">    }</span>
+
+    public String getName() {
+<span class="fc" id="L67">        return name;</span>
+    }
+
+    public void setName(String name) {
+<span class="fc" id="L71">        this.name = name;</span>
+<span class="fc" id="L72">    }</span>
+
+    public String getContentType() {
+<span class="nc" id="L75">        return contentType;</span>
+    }
+
+    public void setContentType(String contentType) {
+<span class="fc" id="L79">        this.contentType = contentType;</span>
+<span class="fc" id="L80">    }</span>
+
+    public Long getSize() {
+<span class="nc" id="L83">        return size;</span>
+    }
+
+    public void setSize(Long size) {
+<span class="fc" id="L87">        this.size = size;</span>
+<span class="fc" id="L88">    }</span>
+
+    public LocalDateTime getCreatedAt() {
+<span class="nc" id="L91">        return createdAt;</span>
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+<span class="fc" id="L95">        this.createdAt = createdAt;</span>
+<span class="fc" id="L96">    }</span>
+
+    public byte[] getData() {
+<span class="nc" id="L99">        return data;</span>
+    }
+
+    public void setData(byte[] data) {
+<span class="fc" id="L103">        this.data = data;</span>
+<span class="fc" id="L104">    }</span>
+
+    public FileType getType() {
+<span class="nc" id="L107">        return type;</span>
+    }
+
+    public void setType(FileType type) {
+<span class="fc" id="L111">        this.type = type;</span>
+<span class="fc" id="L112">    }</span>
+
+    public Project getProject() {
+<span class="nc" id="L115">        return project;</span>
+    }
+
+    public void setProject(Project project) {
+<span class="fc" id="L119">        this.project = project;</span>
+<span class="fc" id="L120">    }</span>
+
+    public List&lt;Issue&gt; getIssues() {
+<span class="nc" id="L123">        return issues;</span>
+    }
+
+    public void setIssues(List&lt;Issue&gt; issues) {
+<span class="nc" id="L127">        this.issues = issues;</span>
+<span class="nc" id="L128">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

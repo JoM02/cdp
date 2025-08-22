@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthentificationController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Project Manager</a> &gt; <a href="index.source.html" class="el_package">com.example.backend.controller</a> &gt; <span class="el_source">AuthentificationController.java</span></div><h1>AuthentificationController.java</h1><pre class="source lang-java linenums">package com.example.backend.controller;
+
+import com.example.backend.model.User;
+import com.example.backend.service.AuthentificationService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@RestController
+@RequestMapping(&quot;/api/auth&quot;)
+public class AuthentificationController {
+
+    private final AuthentificationService authentificationService;
+
+    @Autowired
+<span class="fc" id="L18">    public AuthentificationController(AuthentificationService authentificationService) {</span>
+<span class="fc" id="L19">        this.authentificationService = authentificationService;</span>
+<span class="fc" id="L20">    }</span>
+
+    // Endpoint pour se connecter
+    @PostMapping(&quot;/login&quot;)
+    public Map&lt;String, Object&gt; login(@RequestParam String username, @RequestParam String password) {
+        // Vérification de l'authentification
+<span class="fc" id="L26">        boolean isAuthenticated = authentificationService.authenticate(username, password);</span>
+
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (isAuthenticated) {</span>
+            // Récupérer l'utilisateur à partir du nom d'utilisateur
+<span class="fc" id="L30">            User user = authentificationService.getUserByUsername(username);</span>
+            // Générer le token JWT pour l'utilisateur
+<span class="fc" id="L32">            String token = authentificationService.generateToken(user);</span>
+
+            // Créer une réponse avec les informations nécessaires
+<span class="fc" id="L35">            Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L36">            response.put(&quot;token&quot;, token);  // Ajout du token</span>
+<span class="fc" id="L37">            response.put(&quot;username&quot;, user.getUsername());  // Ajout du nom d'utilisateur</span>
+<span class="fc" id="L38">            response.put(&quot;email&quot;, user.getEmail());  // Ajout de l'email si nécessaire</span>
+
+<span class="fc" id="L40">            return response;</span>
+        } else {
+<span class="fc" id="L42">            throw new RuntimeException(&quot;Invalid credentials&quot;);  // Retourner une exception si l'authentification échoue</span>
+        }
+    }
+
+    // Endpoint pour s'inscrire
+    @PostMapping(&quot;/register&quot;)
+    public User register(@RequestBody User user) {
+<span class="fc" id="L49">        return authentificationService.register(user);  // Enregistrer un nouvel utilisateur</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

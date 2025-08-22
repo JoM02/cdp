@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:latest
+    container_name: my_postgres
+    environment:
+      POSTGRES_USER: postgres # Nom d'utilisateur PostgreSQL
+      POSTGRES_PASSWORD: postgres # Mot de passe pour l'utilisateur
+      POSTGRES_DB: database # Nom de la base de données par défaut
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Volume pour les données persistantes
+      - ./init_db/init.sql:/docker-entrypoint-initdb.d/init.sql # Scripts d'initialisation
+
+volumes:
+  postgres_data:
+    name: postgres_data

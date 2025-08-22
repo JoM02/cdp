@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DocumentService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Project Manager</a> &gt; <a href="index.source.html" class="el_package">com.example.backend.service</a> &gt; <span class="el_source">DocumentService.java</span></div><h1>DocumentService.java</h1><pre class="source lang-java linenums">package com.example.backend.service;
+
+import java.io.IOException;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.example.backend.model.Document;
+import com.example.backend.model.FileEntity;
+import com.example.backend.model.FileType;
+import com.example.backend.model.Project;
+import com.example.backend.repository.DocumentRepo;
+import com.example.backend.repository.FileRepo;
+
+@Service
+public class DocumentService extends BaseService&lt;Document, Long&gt; {
+
+    private final DocumentRepo documentRepository;
+    private final ProjectService projectService;
+    private final FileRepo fileRepository;
+
+    public DocumentService(DocumentRepo documentRepository, ProjectService projectService, FileRepo fileRepository) {
+<span class="nc" id="L25">        super(documentRepository);</span>
+<span class="nc" id="L26">        this.documentRepository = documentRepository;</span>
+<span class="nc" id="L27">        this.projectService = projectService;</span>
+<span class="nc" id="L28">        this.fileRepository = fileRepository;</span>
+<span class="nc" id="L29">    }</span>
+
+    public Document createDocument(Long projectId, Document document) {
+<span class="nc" id="L32">        Project project = projectService.findById(projectId)</span>
+<span class="nc" id="L33">                .orElseThrow(() -&gt; new RuntimeException(&quot;Project not found&quot;));</span>
+<span class="nc" id="L34">        document.setProject(project);</span>
+
+<span class="nc" id="L36">        return documentRepository.save(document);</span>
+    }
+
+    public Document updateDocument(Long projectId, Long documentId, Document documentDetails) {
+<span class="nc" id="L40">        Document document = documentRepository.findById(documentId)</span>
+<span class="nc" id="L41">                .orElseThrow(() -&gt; new RuntimeException(&quot;Project not found&quot;));</span>
+
+<span class="nc" id="L43">        document.setName(documentDetails.getName());</span>
+<span class="nc" id="L44">        document.setContent(documentDetails.getContent());</span>
+<span class="nc" id="L45">        document.setVersion(documentRepository</span>
+<span class="nc" id="L46">                .findByProjectIdAndName(projectId, document.getName())</span>
+<span class="nc" id="L47">                .map(existing -&gt; existing.getVersion() + 1)</span>
+<span class="nc" id="L48">                .orElse(1));</span>
+<span class="nc" id="L49">        document.setArchived(documentDetails.isArchived());</span>
+<span class="nc" id="L50">        document.setType(documentDetails.getType());</span>
+
+<span class="nc" id="L52">        return documentRepository.save(document);</span>
+    }
+
+    public Document uploadDocument(Long projectId, MultipartFile file, FileType fileType) {
+<span class="nc" id="L56">        Project project = projectService.findById(projectId)</span>
+<span class="nc" id="L57">                .orElseThrow(() -&gt; new RuntimeException(&quot;Project not found&quot;));</span>
+
+<span class="nc" id="L59">        FileEntity fileEntity = saveFile(file, fileType);</span>
+
+<span class="nc" id="L61">        Document document = new Document();</span>
+<span class="nc" id="L62">        document.setName(file.getOriginalFilename());</span>
+<span class="nc" id="L63">        document.setType(file.getContentType());</span>
+<span class="nc" id="L64">        document.setFilePath(fileEntity.getName());</span>
+<span class="nc" id="L65">        document.setProject(project);</span>
+<span class="nc" id="L66">        document.setContent(&quot;&quot;);</span>
+
+<span class="nc" id="L68">        document.setVersion(documentRepository</span>
+<span class="nc" id="L69">                .findByProjectIdAndName(projectId, document.getName())</span>
+<span class="nc" id="L70">                .map(existing -&gt; existing.getVersion() + 1)</span>
+<span class="nc" id="L71">                .orElse(1));</span>
+
+<span class="nc" id="L73">        return documentRepository.save(document);</span>
+    }
+
+    @Transactional
+    @Override
+    public void deleteById(Long id) {
+<span class="nc bnc" id="L79" title="All 2 branches missed.">        if (!documentRepository.existsById(id)) {</span>
+<span class="nc" id="L80">            throw new RuntimeException(&quot;Document not found&quot;);</span>
+        }
+<span class="nc" id="L82">        documentRepository.deleteById(id);</span>
+<span class="nc" id="L83">    }</span>
+
+    public List&lt;Document&gt; findByProject(Long projectId) {
+<span class="nc" id="L86">        return documentRepository.findByProjectId(projectId);</span>
+    }
+
+    public void archiveDocument(Long id) {
+<span class="nc" id="L90">        Document document = documentRepository.findById(id)</span>
+<span class="nc" id="L91">                .orElseThrow(() -&gt; new RuntimeException(&quot;Document not found&quot;));</span>
+<span class="nc" id="L92">        document.setArchived(true);</span>
+<span class="nc" id="L93">        documentRepository.save(document);</span>
+<span class="nc" id="L94">    }</span>
+
+    public void unarchiveDocument(Long id) {
+<span class="nc" id="L97">        Document document = documentRepository.findById(id)</span>
+<span class="nc" id="L98">                .orElseThrow(() -&gt; new RuntimeException(&quot;Document not found&quot;));</span>
+<span class="nc" id="L99">        document.setArchived(false);</span>
+<span class="nc" id="L100">        documentRepository.save(document);</span>
+<span class="nc" id="L101">    }</span>
+
+    private FileEntity saveFile(MultipartFile file, FileType fileType) {
+        try {
+<span class="nc" id="L105">            FileEntity fileEntity = new FileEntity();</span>
+<span class="nc" id="L106">            fileEntity.setName(file.getOriginalFilename());</span>
+<span class="nc" id="L107">            fileEntity.setContentType(file.getContentType());</span>
+<span class="nc" id="L108">            fileEntity.setSize(file.getSize());</span>
+<span class="nc" id="L109">            fileEntity.setData(file.getBytes());</span>
+<span class="nc" id="L110">            fileEntity.setType(fileType);</span>
+<span class="nc" id="L111">            return fileRepository.save(fileEntity);</span>
+<span class="nc" id="L112">        } catch (IOException e) {</span>
+<span class="nc" id="L113">            throw new RuntimeException(&quot;Error while saving the file: &quot; + e.getMessage());</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

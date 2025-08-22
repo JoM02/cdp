@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>User.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Project Manager</a> &gt; <a href="index.source.html" class="el_package">com.example.backend.model</a> &gt; <span class="el_source">User.java</span></div><h1>User.java</h1><pre class="source lang-java linenums">package com.example.backend.model;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = &quot;users&quot;)
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = &quot;id&quot;)
+<span class="fc" id="L27">public class User {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true)
+    private String username;
+
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    @Column(nullable = false)
+    private String password;
+
+<span class="fc" id="L42">    @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)</span>
+    @JoinTable(name = &quot;project_user&quot;, joinColumns = @JoinColumn(name = &quot;user_id&quot;), inverseJoinColumns = @JoinColumn(name = &quot;project_id&quot;))
+    @JsonIgnoreProperties(&quot;users&quot;)
+    private Set&lt;Project&gt; projects = new HashSet&lt;&gt;();
+
+<span class="fc" id="L47">    @OneToMany(mappedBy = &quot;userId&quot;)</span>
+    @JsonManagedReference
+    private Set&lt;Task&gt; developingTasks = new HashSet&lt;&gt;();
+
+    // Getters and setters for all fields
+    public Long getId() {
+<span class="fc" id="L53">        return this.id;</span>
+    }
+
+    public void setId(Long value) {
+<span class="fc" id="L57">        this.id = value;</span>
+<span class="fc" id="L58">    }</span>
+
+    public String getUsername() {
+<span class="fc" id="L61">        return this.username;</span>
+    }
+
+    public void setUsername(String value) {
+<span class="fc" id="L65">        this.username = value;</span>
+<span class="fc" id="L66">    }</span>
+
+    public String getEmail() {
+<span class="fc" id="L69">        return this.email;</span>
+    }
+
+    public void setEmail(String value) {
+<span class="fc" id="L73">        this.email = value;</span>
+<span class="fc" id="L74">    }</span>
+
+    public String getPassword() {
+<span class="fc" id="L77">        return this.password;</span>
+    }
+
+    public void setPassword(String value) {
+<span class="fc" id="L81">        this.password = value;</span>
+<span class="fc" id="L82">    }</span>
+
+    public void addDevelopingTask(Task task) {
+<span class="nc" id="L85">        developingTasks.add(task);</span>
+<span class="nc" id="L86">        task.setUserDeveloping(this);</span>
+<span class="nc" id="L87">    }</span>
+
+    public void removeDevelopingTask(Task task) {
+<span class="nc" id="L90">        developingTasks.remove(task);</span>
+<span class="nc" id="L91">        task.setUserDeveloping(null);</span>
+<span class="nc" id="L92">    }</span>
+
+    public Set&lt;Task&gt; getDevelopingTasks() {
+<span class="nc" id="L95">        return developingTasks;</span>
+    }
+
+    public void setDevelopingTasks(Set&lt;Task&gt; tasks) {
+<span class="nc" id="L99">        this.developingTasks = tasks;</span>
+<span class="nc" id="L100">    }</span>
+
+    public Set&lt;Project&gt; getProjects() {
+<span class="nc" id="L103">        return projects;</span>
+    }
+
+    public void setProjects(Set&lt;Project&gt; projects) {
+<span class="nc" id="L107">        this.projects = projects;</span>
+<span class="nc" id="L108">    }</span>
+
+    public void addProject(Project project) {
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        if (!this.projects.contains(project)) {</span>
+<span class="nc" id="L112">            this.projects.add(project);</span>
+<span class="nc" id="L113">            project.getUsers().add(this);</span>
+        }
+<span class="nc" id="L115">    }</span>
+
+    public void removeProject(Project project) {
+<span class="nc bnc" id="L118" title="All 2 branches missed.">        if (this.projects.contains(project)) {</span>
+<span class="nc" id="L119">            this.projects.remove(project);</span>
+<span class="nc" id="L120">            project.getUsers().remove(this);</span>
+        }
+<span class="nc" id="L122">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>
